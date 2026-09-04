@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/weather_controller.dart';
 import '../models/weather_model.dart';
+import '../utils/temperature.dart';
 
 class WeatherWidget extends StatelessWidget {
   const WeatherWidget({
@@ -60,7 +61,7 @@ class _CurrentWeatherSection extends StatelessWidget {
         Text('Current weather', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         Text(
-          '${weather.temperatureCelsius.toStringAsFixed(1)} C',
+          formatFahrenheit(weather.temperatureCelsius),
           style: Theme.of(context).textTheme.displaySmall,
         ),
         Text(weather.conditionCode),
@@ -69,7 +70,7 @@ class _CurrentWeatherSection extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            _Detail(label: 'Feels like', value: '${weather.apparentTemperatureCelsius.toStringAsFixed(1)} C'),
+            _Detail(label: 'Feels like', value: formatFahrenheit(weather.apparentTemperatureCelsius)),
             _Detail(label: 'Humidity', value: '${(weather.humidity * 100).toStringAsFixed(0)}%'),
             _Detail(label: 'Precipitation chance', value: '${(weather.precipitationChance * 100).toStringAsFixed(0)}%'),
             _Detail(label: 'Precipitation intensity', value: '${weather.precipitationIntensity.toStringAsFixed(2)} mm/h'),
@@ -106,7 +107,7 @@ class _ForecastSection extends StatelessWidget {
               child: ListTile(
                 title: Text(_formatDate(day.forecastStart)),
                 subtitle: Text(
-                  '${day.conditionCode} | ${day.temperatureMinCelsius.toStringAsFixed(1)}-${day.temperatureMaxCelsius.toStringAsFixed(1)} C\n'
+                  '${day.conditionCode} | ${formatFahrenheit(day.temperatureMinCelsius)}-${formatFahrenheit(day.temperatureMaxCelsius)}\n'
                   'Precipitation: ${(day.precipitationChance * 100).toStringAsFixed(0)}% ${day.precipitationType}\n'
                   'Sunrise: ${_formatDate(day.sunrise)} | Sunset: ${_formatDate(day.sunset)}',
                 ),
