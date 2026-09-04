@@ -1,14 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/clothing_model.dart';
+import '../models/clothing_preferences.dart';
 import '../models/weather_model.dart';
 
 class RecommendationController extends ChangeNotifier {
 	Weather? _weather;
+	ClothingPreferences _preferences = const ClothingPreferences();
 	List<ClothingItem> _recommendations = const [];
 
 	Weather? get weather => _weather;
 	List<ClothingItem> get recommendations => _recommendations;
+	ClothingPreferences get preferences => _preferences;
 
 	Map<ClothingCategory, List<ClothingItem>> get recommendationsByCategory {
 		final grouped = <ClothingCategory, List<ClothingItem>>{};
@@ -26,6 +29,17 @@ class RecommendationController extends ChangeNotifier {
 		notifyListeners();
 	}
 
+	/// Applies the user's temperature preferences and recomputes against the
+	/// weather already loaded, if any.
+	void updatePreferences(ClothingPreferences preferences) {
+		_preferences = preferences;
+		final weather = _weather;
+		if (weather != null) {
+			_recommendations = _buildRecommendations(weather);
+		}
+		notifyListeners();
+	}
+
 	void clear() {
 		_weather = null;
 		_recommendations = const [];
@@ -39,7 +53,7 @@ class RecommendationController extends ChangeNotifier {
 				condition.contains('rain') ||
 				condition.contains('drizzle');
 
-		return ClothingCatalog.items.where((item) {
+		return _preferences.applyTo(ClothingCatalog.items).where((item) {
 			return item.isSuitableFor(
 				temperatureCelsius: weather.temperatureCelsius,
 				precipitationChance: isRaining ? weather.precipitationChance : 0,

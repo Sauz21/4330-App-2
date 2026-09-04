@@ -27,6 +27,24 @@ class ClothingItem {
   final bool snowSuitable;
   final bool sunProtection;
 
+  /// A copy of this item with a different temperature window, used to apply
+  /// the user's own preferences on top of the catalog defaults.
+  ClothingItem withTemperatureRange({
+    required double minCelsius,
+    required double maxCelsius,
+  }) {
+    return ClothingItem(
+      name: name,
+      assetPath: assetPath,
+      category: category,
+      minTemperatureCelsius: minCelsius,
+      maxTemperatureCelsius: maxCelsius,
+      rainSuitable: rainSuitable,
+      snowSuitable: snowSuitable,
+      sunProtection: sunProtection,
+    );
+  }
+
   /// Categories that shield the wearer from precipitation, and so have to be
   /// weatherproof when it is wet. Tops, bottoms, and accessories are worn
   /// underneath, so rain and snow do not rule them out.
