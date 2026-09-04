@@ -27,6 +27,14 @@ class ClothingItem {
   final bool snowSuitable;
   final bool sunProtection;
 
+  /// Categories that shield the wearer from precipitation, and so have to be
+  /// weatherproof when it is wet. Tops, bottoms, and accessories are worn
+  /// underneath, so rain and snow do not rule them out.
+  static const _shieldingCategories = <ClothingCategory>{
+    ClothingCategory.outerwear,
+    ClothingCategory.footwear,
+  };
+
   bool isSuitableFor({
     required double temperatureCelsius,
     double precipitationChance = 0,
@@ -34,9 +42,12 @@ class ClothingItem {
   }) {
     final temperatureMatches = temperatureCelsius >= minTemperatureCelsius &&
         temperatureCelsius <= maxTemperatureCelsius;
-    final precipitationMatches = precipitationChance <= 0 || rainSuitable;
-    final snowMatches = !snowing || snowSuitable;
-    return temperatureMatches && precipitationMatches && snowMatches;
+    if (!temperatureMatches) return false;
+
+    final isWet = snowing || precipitationChance > 0;
+    if (!isWet || !_shieldingCategories.contains(category)) return true;
+
+    return snowing ? snowSuitable : rainSuitable;
   }
 }
 
@@ -109,6 +120,7 @@ class ClothingCatalog {
       minTemperatureCelsius: 0,
       maxTemperatureCelsius: 25,
       rainSuitable: true,
+      snowSuitable: true,
     ),
     ClothingItem(
       name: 'Sandals',
