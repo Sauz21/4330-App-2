@@ -4,8 +4,9 @@ import 'package:http/http.dart' as http;
 
 import '../constants/weather_api_constants.dart';
 import '../models/weather_model.dart';
+import 'weather_data_source.dart';
 
-class WeatherService {
+class WeatherService implements WeatherDataSource {
   WeatherService({
     http.Client? client,
     required this.jwtToken,
@@ -16,6 +17,7 @@ class WeatherService {
   final String jwtToken;
   final String language;
 
+  @override
   Future<Weather> fetchWeather({
     required double latitude,
     required double longitude,
@@ -57,6 +59,7 @@ class WeatherService {
     }
   }
 
+  @override
   void dispose() => _client.close();
 }
 

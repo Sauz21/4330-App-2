@@ -4,8 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../controllers/preferences_controller.dart';
 import '../controllers/recommendation_controller.dart';
 import '../controllers/weather_controller.dart';
+import '../constants/weather_api_constants.dart';
 import '../services/clothing_preferences_service.dart';
-import '../services/weather_service.dart';
+import '../services/open_meteo_weather_service.dart';
 import '../widgets/recommendation_widget.dart';
 import '../widgets/weather_widget.dart';
 import 'preferences_screen.dart';
@@ -20,14 +21,32 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   final _recommendationController = RecommendationController();
   final _weatherController = WeatherController(
-    WeatherService(jwtToken: ''),
+    OpenMeteoWeatherService(),
   );
   PreferencesController? _preferencesController;
 
   @override
   void initState() {
     super.initState();
+    _weatherController.addListener(_publishWeather);
     _loadPreferences();
+    _refreshWeather();
+  }
+
+  Future<void> _refreshWeather() {
+    return _weatherController.loadWeather(
+      latitude: WeatherApiConstants.defaultLatitude,
+      longitude: WeatherApiConstants.defaultLongitude,
+    );
+  }
+
+  /// Feeds each new reading into the recommendation controller, which is what
+  /// turns the forecast into an outfit.
+  void _publishWeather() {
+    final weather = _weatherController.weather;
+    if (weather != null) {
+      _recommendationController.updateWeather(weather);
+    }
   }
 
   Future<void> _loadPreferences() async {
@@ -61,6 +80,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    _weatherController.removeListener(_publishWeather);
     _preferencesController?.removeListener(_applyPreferences);
     _preferencesController?.dispose();
     _recommendationController.dispose();
@@ -74,6 +94,11 @@ class _MainScreenState extends State<MainScreen> {
       appBar: AppBar(
         title: const Text('Weather'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh weather',
+            onPressed: _refreshWeather,
+          ),
           IconButton(
             icon: const Icon(Icons.tune),
             tooltip: 'Clothing preferences',
