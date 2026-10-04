@@ -27,6 +27,32 @@ class ClothingItem {
   final bool snowSuitable;
   final bool sunProtection;
 
+  /// A copy of this item with a different temperature window, used to apply
+  /// the user's own preferences on top of the catalog defaults.
+  ClothingItem withTemperatureRange({
+    required double minCelsius,
+    required double maxCelsius,
+  }) {
+    return ClothingItem(
+      name: name,
+      assetPath: assetPath,
+      category: category,
+      minTemperatureCelsius: minCelsius,
+      maxTemperatureCelsius: maxCelsius,
+      rainSuitable: rainSuitable,
+      snowSuitable: snowSuitable,
+      sunProtection: sunProtection,
+    );
+  }
+
+  /// Categories that shield the wearer from precipitation, and so have to be
+  /// weatherproof when it is wet. Tops, bottoms, and accessories are worn
+  /// underneath, so rain and snow do not rule them out.
+  static const _shieldingCategories = <ClothingCategory>{
+    ClothingCategory.outerwear,
+    ClothingCategory.footwear,
+  };
+
   bool isSuitableFor({
     required double temperatureCelsius,
     double precipitationChance = 0,
@@ -34,9 +60,12 @@ class ClothingItem {
   }) {
     final temperatureMatches = temperatureCelsius >= minTemperatureCelsius &&
         temperatureCelsius <= maxTemperatureCelsius;
-    final precipitationMatches = precipitationChance <= 0 || rainSuitable;
-    final snowMatches = !snowing || snowSuitable;
-    return temperatureMatches && precipitationMatches && snowMatches;
+    if (!temperatureMatches) return false;
+
+    final isWet = snowing || precipitationChance > 0;
+    if (!isWet || !_shieldingCategories.contains(category)) return true;
+
+    return snowing ? snowSuitable : rainSuitable;
   }
 }
 
@@ -109,6 +138,7 @@ class ClothingCatalog {
       minTemperatureCelsius: 0,
       maxTemperatureCelsius: 25,
       rainSuitable: true,
+      snowSuitable: true,
     ),
     ClothingItem(
       name: 'Sandals',

@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/weather_model.dart';
-import '../services/weather_service.dart';
+import '../services/weather_data_source.dart';
 
 enum WeatherStatus { idle, loading, loaded, error }
 
 class WeatherController extends ChangeNotifier {
   WeatherController(this._weatherService);
 
-  final WeatherService _weatherService;
+  final WeatherDataSource _weatherService;
   WeatherStatus status = WeatherStatus.idle;
   Weather? weather;
   String? errorMessage;
